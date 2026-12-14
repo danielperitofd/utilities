@@ -21,7 +21,7 @@
     <!-- 🔥 NAVBAR MODERNA -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold text-primary-emphasis text-light" href="{% url 'index' %}">
+            <a class="navbar-brand fw-bold text-primary-emphasis text-light" href="{% url 'index' %}{% if shared_view %}{{ share_link }}{% endif %}">
                 <i class="fa-solid fa-wand-magic-sparkles me-2"></i>
                 Conversor BMP
             </a>
@@ -32,13 +32,15 @@
 
             <div class="collapse navbar-collapse" id="menu">
                 <ul class="navbar-nav ms-auto">
+                    {% if not shared_view %}
                     <li class="nav-item">
                         <a class="nav-link active" href="{% url 'index' %}">
                             <i class="fa-solid fa-image me-2"></i>Converter
                         </a>
                     </li>
+                    {% endif %}
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'index' %}#galeria">
+                        <a class="nav-link" href="{% url 'index' %}{% if shared_view %}{{ share_link }}{% endif %}#galeria">
                             <i class="fa-solid fa-folder-open me-2"></i>Galeria
                         </a>
                     </li>
@@ -49,6 +51,7 @@
 
     <div class="container py-5">
 
+        {% if not shared_view %}
         <!-- 🔷 CARD DO FORMULÁRIO -->
         <div class="card shadow-lg bg-card-dark p-4 mx-auto fade-in" style="max-width: 650px;">
             <h2 class="text-center mb-4 text-light fw-bold">
@@ -92,6 +95,8 @@
             </form>
         </div>
 
+        {% endif %}
+
         <!-- 🔷 RENAMING PANEL -->
         {% if show_rename_form and uploaded_files %}
         <div class="card shadow-lg bg-card-dark p-4 mx-auto fade-in mt-5" style="max-width: 900px;">
@@ -115,10 +120,10 @@
             </div>
             
             <p class="text-light text-center mb-4">
-                Dê um nome personalizado para cada imagem abaixo. Se deixar em branco, usará o nome original.
+                Edite o nome de cada imagem e clique em Confirmar nome. Você também pode confirmar o nome original.
             </p>
 
-            <form action="{% url 'index' %}" method="post" enctype="multipart/form-data">
+            <form id="renameForm" action="{% url 'index' %}{% if shared_view %}{{ share_link }}{% endif %}" method="post" enctype="multipart/form-data">
                 {% csrf_token %}
                 <input type="hidden" name="width" value="{{ width }}">
                 <input type="hidden" name="height" value="{{ height }}">
@@ -127,7 +132,7 @@
                 <div class="row g-3">
                     {% for file in uploaded_files %}
                     <div class="col-md-6">
-                        <div class="card bg-secondary bg-opacity-10 p-3">
+                        <div class="card bg-secondary bg-opacity-10 p-3 rename-card" data-confirm-url="{% url 'confirm_name' file.id %}">
                             <!-- Preview Image -->
                             {% if file.preview_base64 %}
                             <img src="data:image/png;base64,{{ file.preview_base64 }}" 
@@ -143,12 +148,17 @@
                             
                             <input type="hidden" name="image_ids" value="{{ file.id }}">
                             
+                            <div class="d-flex gap-2 align-items-center">
                             <input type="text" 
                                    class="form-control bg-dark text-light border-secondary custom-name-input" 
                                    name="custom_names"
                                    placeholder="Digite um novo nome (sem extensão)"
                                    value="{{ file.name_without_ext }}"
-                                   data-original="{{ file.original_name }}">
+                                   data-original="{{ file.original_name }}" maxlength="251" required>
+                            <button type="button" class="btn {% if file.name_confirmed %}btn-success{% else %}btn-outline-warning{% endif %} confirm-name" aria-pressed="{% if file.name_confirmed %}true{% else %}false{% endif %}">{% if file.name_confirmed %}Confirmado{% else %}Confirmar nome{% endif %}</button>
+                            </div>
+                            <input type="hidden" name="confirmed_names" class="confirmed-name" value="{% if file.name_confirmed %}{{ file.name_without_ext }}{% endif %}">
+                            <small class="save-status text-warning" role="status" aria-live="polite"></small>
                             <small class="text-muted d-block mt-2">Será salvo como: <span class="text-info preview-name">{{ file.name_without_ext }}</span>.bmp</small>
                         </div>
                     </div>
@@ -156,10 +166,11 @@
                 </div>
 
                 <div class="mt-4">
-                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold">
+                    <p id="confirmationStatus" class="text-warning" role="status" aria-live="polite">Confirme todos os nomes para liberar a conversão.</p>
+                    <button id="convertButton" type="submit" class="btn btn-success w-100 py-2 fw-bold" disabled>
                         <i class="fa-solid fa-check me-2"></i>Converter com Esses Nomes
                     </button>
-                    <a href="{% url 'index' %}" class="btn btn-secondary w-100 mt-2 py-2 fw-bold">
+                    <a href="{% url 'index' %}{% if shared_view %}{{ share_link }}{% endif %}" class="btn btn-secondary w-100 mt-2 py-2 fw-bold">
                         <i class="fa-solid fa-arrow-left me-2"></i>Voltar
                     </a>
                 </div>
@@ -178,13 +189,77 @@
                 });
             }
             
-            // Update preview name as user types
-            document.querySelectorAll('.custom-name-input').forEach(input => {
-                input.addEventListener('input', function() {
-                    const preview = this.parentElement.querySelector('.preview-name');
-                    preview.textContent = this.value || this.getAttribute('data-original').split('.')[0];
+            const renameForm = document.getElementById('renameForm');
+            const cards = Array.from(renameForm.querySelectorAll('.rename-card'));
+            const convertButton = document.getElementById('convertButton');
+            const confirmationStatus = document.getElementById('confirmationStatus');
+            function updateConfirmations() {
+                const confirmed = cards.filter(card => {
+                    const input = card.querySelector('.custom-name-input');
+                    const value = card.querySelector('.confirmed-name').value;
+                    return value !== '' && value === input.value.trim();
+                }).length;
+                convertButton.disabled = cards.length === 0 || confirmed !== cards.length;
+                confirmationStatus.textContent = `${confirmed} de ${cards.length} nomes confirmados.`;
+            }
+            cards.forEach(card => {
+                const input = card.querySelector('.custom-name-input');
+                const button = card.querySelector('.confirm-name');
+                const confirmed = card.querySelector('.confirmed-name');
+                input.addEventListener('input', () => {
+                    confirmed.value = '';
+                    card.querySelector('.save-status').textContent = '';
+                    button.textContent = 'Confirmar nome';
+                    button.className = 'btn btn-outline-warning confirm-name';
+                    button.setAttribute('aria-pressed', 'false');
+                    card.querySelector('.preview-name').textContent = input.value.trim();
+                    updateConfirmations();
+                });
+                button.addEventListener('click', async () => {
+                    input.value = input.value.trim();
+                    if (!input.reportValidity()) return;
+                    const status = card.querySelector('.save-status');
+                    const submittedName = input.value;
+                    button.disabled = true;
+                    input.readOnly = true;
+                    confirmed.value = '';
+                    status.textContent = 'Salvando…';
+                    updateConfirmations();
+                    try {
+                        const body = new URLSearchParams({
+                            session_id: renameForm.querySelector('[name="session_id"]').value,
+                            custom_name: submittedName
+                        });
+                        const response = await fetch(card.dataset.confirmUrl, {
+                            method: 'POST',
+                            headers: {'X-CSRFToken': renameForm.querySelector('[name="csrfmiddlewaretoken"]').value},
+                            body
+                        });
+                        const result = await response.json();
+                        if (!response.ok) throw new Error(result.error || 'Não foi possível salvar.');
+                        confirmed.value = result.name;
+                        input.value = result.name;
+                        button.textContent = 'Confirmado';
+                        button.className = 'btn btn-success confirm-name';
+                        button.setAttribute('aria-pressed', 'true');
+                        status.textContent = 'Nome salvo.';
+                    } catch (error) {
+                        button.textContent = 'Confirmar nome';
+                        button.className = 'btn btn-outline-warning confirm-name';
+                        button.setAttribute('aria-pressed', 'false');
+                        status.textContent = 'Não foi possível salvar. Tente confirmar novamente.';
+                    } finally {
+                        button.disabled = false;
+                        input.readOnly = false;
+                        updateConfirmations();
+                    }
                 });
             });
+            renameForm.addEventListener('submit', event => {
+                updateConfirmations();
+                if (convertButton.disabled) event.preventDefault();
+            });
+            updateConfirmations();
         </script>
         {% endif %}
 
@@ -221,7 +296,7 @@
                                  alt="{{ image.filename }}">
 
                             <div class="card-body text-center">
-                                <small class="text-muted d-block mb-2">{{ image.filename }}</small>
+                                <small class="text-warning d-block mb-2">{{ image.filename }}</small>
 
                                 <input type="checkbox" 
                                        name="selected_images" 
