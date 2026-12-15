@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="UtilitsX - Ferramentas digitais de audio, video e imagem.">
+
+    <meta name="theme-color" content="#121212">
+
+    <title>UtilitsX 2.0 | Miroute</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/utilitsx.css' %}">
+
+    <script defer src="{% static 'js/lucide.min.js' %}"></script>
+    <script defer src="{% static 'js/utilitsx.js' %}"></script>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div class="header-container">
+
+            <a href="{% url 'dashboard' %}"
+               class="brand"
+               aria-label="UtilitsX - Inicio">
+                Utilits<span>X</span>
+            </a>
+
+            <div class="header-meta">
+                <span class="header-label">
+                    Digital Tools
+                </span>
+
+                <span class="version">
+                    v2.0
+                </span>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="app-container">
+
+        <!-- HERO -->
+        <section class="hero">
+
+            <div class="hero-eyebrow">
+                MIROUTE DIGITAL TOOLS
+            </div>
+
+            <h1>
+                Sua caixa de ferramentas digital.
+            </h1>
+
+            <p>
+                Converta, edite e processe arquivos de audio,
+                video e imagem em um unico lugar.
+            </p>
+
+        </section>
+
+        <!-- TOOL GROUPS -->
+        {% for group in tool_groups %}
+
+        <section class="tool-section">
+
+            <div class="section-header">
+
+                <div class="section-title">
+                    <i data-lucide="{{ group.icon }}"></i>
+                    <h2>{{ group.title }}</h2>
+                </div>
+
+                <span class="section-count">
+                    {{ group.tools|length }} ferramentas
+                </span>
+
+            </div>
+
+            <div class="tools-grid">
+
+                {% for tool in group.tools %}
+
+                    {% if tool.route %}
+
+                    <a href="{% url tool.route %}"
+                       class="tool-card"
+                       style="--tool-color: {{ tool.color }};"
+                       title="{{ tool.description }}">
+
+                        <div class="tool-icon">
+                            <i data-lucide="{{ tool.icon }}"></i>
+                        </div>
+
+                        <h3>{{ tool.name }}</h3>
+
+                        <p>{{ tool.description }}</p>
+
+                    </a>
+
+                    {% else %}
+
+                    <article class="tool-card tool-pending"
+                             style="--tool-color: {{ tool.color }};"
+                             aria-disabled="true">
+
+                        <div class="tool-icon">
+                            <i data-lucide="{{ tool.icon }}"></i>
+                        </div>
+
+                        <h3>{{ tool.name }}</h3>
+
+                        <p>{{ tool.description }}</p>
+
+                        <span class="tool-status">
+                            Em desenvolvimento
+                        </span>
+
+                    </article>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+        {% endfor %}
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="app-footer">
+
+        <div class="footer-container">
+
+            <div class="footer-brand">
+                Utilits<span>X</span> 2.0
+            </div>
+
+            <p>
+                Desenvolvido por Miroute
+            </p>
+
+            <span class="footer-copy">
+                &copy; {% now "Y" %} Miroute
+            </span>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,328 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Media Downloader | UtilitsX</title>
+
+    <link rel="stylesheet" href="{% static 'css/utilitsx.css' %}">
+    <link rel="stylesheet" href="{% static 'css/multimedia.css' %}">
+
+    <script defer src="{% static 'js/lucide.min.js' %}"></script>
+    <script defer src="{% static 'js/utilitsx.js' %}"></script>
+    <script defer src="{% static 'js/media-downloader.js' %}"></script>
+</head>
+
+<body>
+
+    <header class="app-header">
+        <div class="app-container header-content">
+            <a href="{% url 'dashboard' %}" class="brand">
+                Utilits<span>X</span>
+            </a>
+
+            <span class="header-meta">
+                Digital Tools v2.0
+            </span>
+        </div>
+    </header>
+
+    <main class="app-container multimedia-page">
+
+        <nav class="tool-breadcrumb" aria-label="Navegação">
+            <a href="{% url 'dashboard' %}">
+                <i data-lucide="layout-dashboard"></i>
+                Dashboard
+            </a>
+
+            <i data-lucide="chevron-right"></i>
+            <span>Multimedia Tools</span>
+            <i data-lucide="chevron-right"></i>
+            <span>Media Downloader</span>
+        </nav>
+
+        <section class="tool-heading">
+
+            <div class="tool-heading-icon">
+                <i data-lucide="download"></i>
+            </div>
+
+            <div>
+                <h1>Media Downloader</h1>
+
+                <p>
+                    Obtenha e converta mídias autorizadas
+                    nos formatos de áudio e vídeo disponíveis.
+                </p>
+            </div>
+
+        </section>
+
+        <div class="multimedia-layout">
+
+            <section class="multimedia-panel">
+
+                <div class="panel-heading">
+                    <i data-lucide="sliders-horizontal"></i>
+                    <h2>Configurar mídia</h2>
+                </div>
+
+                <form method="post" id="media-downloader-form">
+
+                    {% csrf_token %}
+
+                    {% if form.errors %}
+                        <div class="form-alert" role="alert">
+                            <i data-lucide="alert-circle"></i>
+
+                            <div>
+                                <strong>
+                                    Verifique os dados informados.
+                                </strong>
+
+                                {{ form.non_field_errors }}
+
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <p>{{ field.label }}: {{ error }}</p>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div class="form-group">
+
+                        <label for="{{ form.url.id_for_label }}">
+                            Endereço da mídia
+                        </label>
+
+                        <div class="input-with-icon">
+                            <i data-lucide="link"></i>
+                            {{ form.url }}
+                        </div>
+
+                        <small class="form-help">
+                            Informe o endereço de um vídeo individual.
+                        </small>
+
+                    </div>
+
+                    <fieldset class="media-type-fieldset">
+
+                        <legend>Tipo de mídia</legend>
+
+                        <div class="media-type-grid">
+
+                            {% for radio in form.media_type %}
+
+                                <label class="media-type-option">
+
+                                    {{ radio.tag }}
+
+                                    <span class="media-option-content">
+
+                                        {% if radio.data.value == "audio" %}
+
+                                            <i data-lucide="headphones"></i>
+                                            <strong>Áudio</strong>
+                                            <small>Extrair faixa sonora</small>
+
+                                        {% else %}
+
+                                            <i data-lucide="film"></i>
+                                            <strong>Vídeo</strong>
+                                            <small>Áudio e imagem</small>
+
+                                        {% endif %}
+
+                                    </span>
+
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </fieldset>
+
+                    <div class="form-options-grid">
+
+                        <div class="form-group">
+
+                            <label for="{{ form.output_format.id_for_label }}">
+                                Formato de saída
+                            </label>
+
+                            {{ form.output_format }}
+
+                        </div>
+
+                        <div class="form-group" id="audio-quality-group">
+
+                            <label for="{{ form.audio_bitrate.id_for_label }}">
+                                Qualidade do áudio
+                            </label>
+
+                            {{ form.audio_bitrate }}
+
+                            <small class="form-help" id="audio-quality-help">
+                                Bitrate de saída.
+                            </small>
+
+                        </div>
+
+                        <div class="form-group" id="video-quality-group">
+
+                            <label for="{{ form.video_resolution.id_for_label }}">
+                                Resolução máxima
+                            </label>
+
+                            {{ form.video_resolution }}
+
+                        </div>
+
+                    </div>
+
+                    <label class="authorization-option">
+
+                        {{ form.authorized }}
+
+                        <span>
+                            Confirmo que possuo autorização para
+                            baixar e converter esta mídia.
+                        </span>
+
+                    </label>
+
+                    <button
+                        type="submit"
+                        class="process-button"
+                        id="process-button"
+                    >
+                        <i data-lucide="download"></i>
+                        <span>Processar mídia</span>
+                    </button>
+
+                    <div
+                        class="processing-status"
+                        id="processing-status"
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                    >
+                        <i data-lucide="loader-circle"></i>
+
+                        <div>
+                            <strong>Processando sua mídia...</strong>
+
+                            <p>
+                                O arquivo será disponibilizado
+                                após o processamento.
+                            </p>
+                        </div>
+                    </div>
+
+                </form>
+
+            </section>
+
+            <aside class="multimedia-sidebar">
+
+                <section class="multimedia-panel">
+
+                    <div class="panel-heading">
+                        <i data-lucide="file-stack"></i>
+                        <h2>Formatos disponíveis</h2>
+                    </div>
+
+                    <div class="format-category">
+                        <span>Áudio</span>
+
+                        <div class="format-tags">
+                            <span>MP3</span>
+                            <span>WAV</span>
+                            <span>M4A</span>
+                            <span>FLAC</span>
+                            <span>AAC</span>
+                            <span>OGG</span>
+                        </div>
+                    </div>
+
+                    <div class="format-category">
+                        <span>Vídeo</span>
+
+                        <div class="format-tags">
+                            <span>MP4</span>
+                            <span>WEBM</span>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section class="multimedia-panel">
+
+                    <div class="panel-heading">
+                        <i data-lucide="gauge"></i>
+                        <h2>Limites de processamento</h2>
+                    </div>
+
+                    <div class="tool-limit">
+                        <i data-lucide="clock"></i>
+                        <span>Duração máxima</span>
+                        <strong>30 min</strong>
+                    </div>
+
+                    <div class="tool-limit">
+                        <i data-lucide="hard-drive"></i>
+                        <span>Limite por arquivo</span>
+                        <strong>500 MB</strong>
+                    </div>
+
+                    <div class="tool-limit">
+                        <i data-lucide="monitor"></i>
+                        <span>Resolução máxima</span>
+                        <strong>1080p</strong>
+                    </div>
+
+                </section>
+
+                <section class="multimedia-panel privacy-panel">
+
+                    <div class="panel-heading">
+                        <i data-lucide="shield-check"></i>
+                        <h2>Privacidade</h2>
+                    </div>
+
+                    <p>
+                        Os arquivos são processados em diretórios
+                        temporários exclusivos e removidos
+                        ao término da operação.
+                    </p>
+
+                    <p>
+                        Utilize somente mídias cujo download
+                        e conversão sejam autorizados.
+                    </p>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+        <footer class="multimedia-footer">
+            <span>UtilitsX 2.0 | Miroute</span>
+
+            <a href="{% url 'dashboard' %}">
+                <i data-lucide="arrow-left"></i>
+                Todas as ferramentas
+            </a>
+        </footer>
+
+    </main>
+
+</body>
+</html>

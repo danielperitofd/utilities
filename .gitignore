@@ -27,3 +27,23 @@ Thumbs.db
 
 # Env files
 .env
+# UtilitsX 2.0 - Development
+db_dev.sqlite3
+db_dev.sqlite3-*
+staticfiles_dev/
+media_dev/
+
+# Multimedia processing
+processing_temp/
+*.part
+*.ytdl
+
+# Local environment and credentials
+.env.*
+!.env.example
+*.pem
+*.key
+
+# AI models and caches
+.ai_models/
+.whisper_cache/
