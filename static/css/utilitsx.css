@@ -26,7 +26,7 @@
     --radius-md: 12px;
     --radius-lg: 16px;
     --radius-xl: 24px;
-    --container-width: 1120px;
+    --container-width: 1440px;
     --transition: 180ms ease;
 }
 
@@ -80,25 +80,28 @@ button {
 .app-header {
     background: rgba(18, 18, 18, 0.94);
     border-bottom: 1px solid var(--border);
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    position: relative;
+    top: auto;
+    z-index: 10;
     backdrop-filter: blur(16px);
 }
 
-.header-container {
+.header-container,
+.app-header .header-content {
     max-width: var(--container-width);
-    min-height: 76px;
+    min-height: 56px;
     margin: 0 auto;
     padding: 0 var(--space-5);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
+    width: 100%;
+    flex: none;
 }
 
 .brand {
-    font-size: 30px;
+    font-size: 26px;
     font-weight: 800;
     letter-spacing: -1.5px;
     line-height: 1;
@@ -113,6 +116,8 @@ button {
     display: flex;
     align-items: center;
     gap: var(--space-3);
+    font-size: 12px;
+    color: var(--text-secondary);
 }
 
 .header-label {
@@ -361,9 +366,12 @@ a.tool-card:hover .tool-icon {
 /* MOBILE */
 
 @media (max-width: 640px) {
-    .header-container {
-        min-height: 64px;
+    .header-container,
+    .app-header .header-content {
+        min-height: 56px;
         padding: 0 var(--space-4);
+        flex-wrap: wrap;
+        gap: var(--space-2);
     }
 
     .brand {

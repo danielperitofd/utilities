@@ -59,10 +59,7 @@ def media_downloader(request):
                 response = FileResponse(
                     result["file_path"].open("rb"),
                     as_attachment=True,
-                    filename=(
-                        f"utilitsx_media."
-                        f"{result['output_format']}"
-                    ),
+                    filename=result["filename"],
                 )
 
                 response["X-Content-Type-Options"] = "nosniff"
