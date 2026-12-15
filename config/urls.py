@@ -32,7 +32,7 @@ urlpatterns = [
 
 
 # UtilitsX 2.0 - Multimedia Tools
-if settings.SETTINGS_MODULE == "config.settings_dev":
+if getattr(settings, "UTILITSX_MEDIA_ENABLED", False):
     urlpatterns += [
         path("tools/", include("multimedia.urls")),
     ]

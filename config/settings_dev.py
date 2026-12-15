@@ -64,3 +64,5 @@ INSTALLED_APPS = [
     *INSTALLED_APPS,
     'multimedia.apps.MultimediaConfig',
 ]
+
+UTILITSX_MEDIA_ENABLED = True

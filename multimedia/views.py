@@ -31,7 +31,7 @@ def media_downloader(request):
     Implementacao inicial exclusiva para desenvolvimento.
     """
 
-    if settings.SETTINGS_MODULE != "config.settings_dev":
+    if not getattr(settings, "UTILITSX_MEDIA_ENABLED", False):
         raise Http404()
 
     form = MediaDownloaderForm(

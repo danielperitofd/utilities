@@ -19,7 +19,7 @@ TOOL_GROUPS = [
                 "icon": "download",
                 "color": "#ef4444",
                 "description": "Baixe audio e video de fontes autorizadas.",
-                "route": ("multimedia:media_downloader" if settings.SETTINGS_MODULE == "config.settings_dev" else None),
+                "route": ("multimedia:media_downloader" if getattr(settings, "UTILITSX_MEDIA_ENABLED", False) else None),
             },
             {
                 "name": "Audio Converter",

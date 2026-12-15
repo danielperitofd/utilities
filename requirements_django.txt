@@ -3,3 +3,5 @@ Pillow==11.0.0
 gunicorn==25.0.3
 
 yt-dlp[default]==2026.12.12
+
+whitenoise==6.12.0
